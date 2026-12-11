@@ -437,6 +437,7 @@ end
 local function CreatePanel(book)
     local psf = PlayerSpellsFrame
     local panel = Mixin(CreateFrame("Frame", "ForgedForeverHunterCompanionPanel", book), PanelMixin)
+    Panel = panel -- the list and row code below use it while the panel is built
     panel:Hide()
     panel:SetAllPoints(book)
     -- Above the spell pages, below the window's border and close button.
