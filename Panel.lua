@@ -351,9 +351,6 @@ local function InitItem(frame, data)
         subName = "Level " .. ns.LevelText(beast)
         local zone = beast[ns.ZONES][1]
         extra = zone and ns.ZoneName(zone) or ""
-        if bit.band(beast[ns.FLAGS], ns.FLAG_RARE) ~= 0 then
-            frame.TextContainer.Name:SetTextColor(RARE_COLOR:GetRGB())
-        end
         classification = ClassificationAtlas(beast)
         if data.newRank == nil then
             trainable = TeachesNew(beast)
