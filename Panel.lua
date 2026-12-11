@@ -16,6 +16,7 @@ local CATEGORY_BEASTS, CATEGORY_ABILITIES = 1, 2
 
 local Panel
 local bottomTabs = {}
+local beastsSelected = false
 
 local function FontColor()
     return SPELLBOOK_FONT_COLOR or CreateColor(0.2, 0.12, 0.05)
@@ -96,7 +97,7 @@ local function BuildFamilyGroups(query)
                 elements[#elements + 1] = { templateKey = "ITEM", kind = "family", family = family }
             end
         end
-        groups[1] = { header = { templateKey = "HEADER", text = "Beast Families" }, elements = elements }
+        groups[1] = { header = { templateKey = "HEADER", text = "Families" }, elements = elements }
         return groups
     end
     for _, family in ipairs(ns.FAMILIES) do
@@ -145,39 +146,56 @@ local function BuildAbilityGroups(query)
     if #elements == 0 then
         return {}
     end
-    return { { header = { templateKey = "HEADER", text = "Pet Abilities" }, elements = elements } }
+    return { { header = { templateKey = "HEADER", text = "Abilities" }, elements = elements } }
 end
 
--- One ability: the ability itself, then a group per rank with the beasts that teach it.
-local function BuildRankGroups(ability, query)
-    local groups = {
-        { header = { templateKey = "HEADER", text = ability.name },
-          elements = { { templateKey = "ITEM", kind = "ability", ability = ability } } },
-    }
-    local known = ns.KnownRank(ability)
-    for rank = 1, ability.topRank do
-        local rankInfo = ability.ranks[rank]
-        if rankInfo then
-            local elements = {}
-            for _, npcID in ipairs(rankInfo.teachers) do
-                if not query or BeastMatches(npcID, query) then
-                    elements[#elements + 1] = BeastItem(npcID, rank > known)
-                end
-            end
-            if #elements > 0 then
-                local text = "Rank " .. rank
-                local level = ns.TRAINING_LEVEL[rankInfo.spellID]
-                if level then
-                    text = text .. " - pet level " .. level
-                end
-                if ns.IsRankKnown(ability, rank) then
-                    text = text .. " " .. CHECK:format(20)
-                end
-                groups[#groups + 1] = { header = { templateKey = "HEADER", text = text }, elements = elements }
-            end
+local function RankTeachers(rankInfo, query)
+    local count = 0
+    for _, npcID in ipairs(rankInfo.teachers) do
+        if not query or BeastMatches(npcID, query) then
+            count = count + 1
         end
     end
-    return groups
+    return count
+end
+
+-- One ability: a tile per rank.
+local function BuildRankGroups(ability, query)
+    local elements = {}
+    for rank = 1, ability.topRank do
+        local rankInfo = ability.ranks[rank]
+        if rankInfo and RankTeachers(rankInfo, query) > 0 then
+            elements[#elements + 1] = { templateKey = "ITEM", kind = "rank", ability = ability, rank = rank }
+        end
+    end
+    if #elements == 0 then
+        return {}
+    end
+    return { { header = { templateKey = "HEADER", text = ability.name }, elements = elements } }
+end
+
+local function RankTitle(ability, rank)
+    return ability.name .. " - Rank " .. rank
+end
+
+-- One rank: every beast that teaches it.
+local function BuildTeacherGroups(ability, rank, query)
+    local rankInfo = ability.ranks[rank]
+    local new = rank > ns.KnownRank(ability)
+    local elements = {}
+    for _, npcID in ipairs(rankInfo and rankInfo.teachers or {}) do
+        if not query or BeastMatches(npcID, query) then
+            elements[#elements + 1] = BeastItem(npcID, new)
+        end
+    end
+    if #elements == 0 then
+        return {}
+    end
+    local text = RankTitle(ability, rank)
+    if ns.IsRankKnown(ability, rank) then
+        text = text .. " " .. CHECK:format(20)
+    end
+    return { { header = { templateKey = "HEADER", text = text }, elements = elements } }
 end
 
 -- Tooltips -----------------------------------------------------------------------
@@ -268,9 +286,27 @@ local function AbilityTooltip(owner, ability)
     tooltip:AddLine(" ")
     tooltip:AddLine(string.format("Your rank: %d / %d", known, ability.topRank), 1, 1, 1)
     tooltip:AddLine("Learned by: " .. FamilyNames(ability.families), NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, true)
-    if Panel.view ~= "ability" then
-        tooltip:AddLine("Click to see the beasts that teach each rank.", GREEN_FONT_COLOR:GetRGB())
+    tooltip:AddLine("Click to see its ranks.", GREEN_FONT_COLOR:GetRGB())
+    tooltip:Show()
+end
+
+local function RankTooltip(owner, ability, rank)
+    local tooltip = GameTooltip
+    tooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    local rankInfo = ability.ranks[rank]
+    tooltip:SetSpellByID(rankInfo.spellID)
+    tooltip:AddLine(" ")
+    if ns.IsRankKnown(ability, rank) then
+        tooltip:AddLine(CHECK:format(14) .. " Learned", 1, 1, 1)
+    elseif rank > ns.KnownRank(ability) then
+        tooltip:AddLine(NEW_COLOR .. "New|r")
     end
+    local level = ns.TRAINING_LEVEL[rankInfo.spellID]
+    if level then
+        tooltip:AddLine("Pet level " .. level, 1, 1, 1)
+    end
+    tooltip:AddLine(string.format("Taught by %d beasts", #rankInfo.teachers), 1, 1, 1)
+    tooltip:AddLine("Click to see the beasts that teach it.", GREEN_FONT_COLOR:GetRGB())
     tooltip:Show()
 end
 
@@ -290,6 +326,8 @@ local function ItemEnter(button)
         BeastTooltip(button, data.npcID)
     elseif data.kind == "family" then
         FamilyTooltip(button, data.family)
+    elseif data.kind == "rank" then
+        RankTooltip(button, data.ability, data.rank)
     else
         AbilityTooltip(button, data.ability)
     end
@@ -303,9 +341,12 @@ end
 
 local function ItemClick(button)
     local data = button:GetParent().data
-    if data.kind == "ability" and Panel.view ~= "ability" then
+    if data.kind == "ability" then
         PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
         Panel:ShowAbility(data.ability)
+    elseif data.kind == "rank" then
+        PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
+        Panel:ShowRank(data.ability, data.rank)
     elseif data.kind == "family" then
         PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
         Panel:ShowFamily(data.family)
@@ -364,6 +405,18 @@ local function InitItem(frame, data)
         subName = string.format("%d beasts", #ns.beastsByFamily[family.id])
         extra = string.format("Level %d-%d", low, high)
         trainable = FamilyTeachesNew(family)
+    elseif data.kind == "rank" then
+        local ability, rank = data.ability, data.rank
+        local rankInfo = ability.ranks[rank]
+        local known = ns.IsRankKnown(ability, rank)
+        name, icon = "Rank " .. rank, ability.icon
+        local level = ns.TRAINING_LEVEL[rankInfo.spellID]
+        subName = level and ("Pet level " .. level) or ""
+        extra = string.format("%d beasts", #rankInfo.teachers)
+        if known then
+            name = name .. " " .. CHECK:format(14)
+        end
+        unlearned = not known
     else
         local ability = data.ability
         local known = ns.KnownRank(ability)
@@ -411,7 +464,9 @@ local PanelMixin = {}
 
 function PanelMixin:Refresh(retainPage)
     local groups
-    if self.view == "ability" then
+    if self.view == "rank" then
+        groups = BuildTeacherGroups(self.ability, self.rank, self.query)
+    elseif self.view == "ability" then
         groups = BuildRankGroups(self.ability, self.query)
     elseif self.view == "abilities" then
         groups = BuildAbilityGroups(self.query)
@@ -421,17 +476,17 @@ function PanelMixin:Refresh(retainPage)
         groups = BuildFamilyGroups(self.query)
     end
     self.Paged:SetDataProvider(CreateDataProvider(groups), retainPage)
-    self.BackButton:SetShown(self.view == "family" or self.view == "ability")
+    self.BackButton:SetShown(self.view ~= "families" and self.view ~= "abilities")
     self.Empty:SetShown(#groups == 0)
     if #groups == 0 then
-        local loading = (self.view == "abilities" or self.view == "ability") and not ns.abilitiesLoaded
+        local loading = self.view ~= "families" and self.view ~= "family" and not ns.abilitiesLoaded
         self.Empty:SetText(loading and "Loading..." or "Nothing found.")
     end
 end
 
 function PanelMixin:SetCategory(tabID)
     self.view = tabID == CATEGORY_ABILITIES and "abilities" or "families"
-    self.family, self.ability = nil, nil
+    self.family, self.ability, self.rank = nil, nil, nil
     self:Refresh(false)
 end
 
@@ -447,10 +502,20 @@ function PanelMixin:ShowAbility(ability)
     self:Refresh(false)
 end
 
--- From one family back to the families, from one ability back to the abilities.
+function PanelMixin:ShowRank(ability, rank)
+    self.view = "rank"
+    self.ability, self.rank = ability, rank
+    self:Refresh(false)
+end
+
+-- One step up: rank to ability, ability to abilities, family to families.
 function PanelMixin:Back()
     PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
-    self:SetCategory(self.view == "ability" and CATEGORY_ABILITIES or CATEGORY_BEASTS)
+    if self.view == "rank" then
+        self:ShowAbility(self.ability)
+    else
+        self:SetCategory(self.view == "ability" and CATEGORY_ABILITIES or CATEGORY_BEASTS)
+    end
 end
 
 local function CopyTexture(dst, src)
@@ -547,10 +612,10 @@ local function CreatePanel(book)
         return false
     end)
     local beastsTab = tabSystem:AddTab(nil, "Interface\\Icons\\Ability_Hunter_BeastTaming")
-    tabSystem:GetTabButton(beastsTab):SetTooltipText("Beasts")
+    tabSystem:GetTabButton(beastsTab):SetTooltipText("Families")
     local abilitiesIcon = C_Spell.GetSpellTexture(5149) or "Interface\\Icons\\Ability_Hunter_BeastTraining"
     local abilitiesTab = tabSystem:AddTab(nil, abilitiesIcon)
-    tabSystem:GetTabButton(abilitiesTab):SetTooltipText("Pet Abilities")
+    tabSystem:GetTabButton(abilitiesTab):SetTooltipText("Abilities")
     tabSystem:SetTabVisuallySelected(beastsTab)
     panel.TabSystem = tabSystem
 
@@ -600,7 +665,15 @@ local function SelectBottomTab(index)
             PanelTemplates_DeselectTab(tab)
         end
     end
-    Panel:SetShown(index == 2)
+    beastsSelected = index == 2
+    Panel:SetShown(beastsSelected)
+    -- Window title: "Beasts" on the Beasts page, back to "Spellbook" after.
+    local psf = PlayerSpellsFrame
+    if beastsSelected then
+        psf:SetTitle(BEASTS_TAB)
+    elseif psf:GetTab() == psf.spellBookTabID then
+        psf:SetTitle(SPELLBOOK)
+    end
 end
 
 function ns:SetupPanel()
@@ -648,6 +721,13 @@ function ns:SetupPanel()
         SelectBottomTab(1)
     end)
     UpdateTabs()
+
+    -- Blizzard sets the title again when it changes tabs; keep "Beasts".
+    hooksecurefunc(psf, "UpdateFrameTitle", function()
+        if beastsSelected and psf:GetTab() == psf.spellBookTabID then
+            psf:SetTitle(BEASTS_TAB)
+        end
+    end)
 
     ns.OnKnownRanksChanged = function()
         if Panel:IsShown() then

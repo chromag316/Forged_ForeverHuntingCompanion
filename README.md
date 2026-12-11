@@ -4,15 +4,15 @@ A small hunter pet guide for World of Warcraft Forever. It adds a **Beasts** tab
 spellbook, next to a **Spellbook** tab that takes you back. The pages look like the spellbook's:
 icon tabs at the top, a header per group, framed icons in two columns and page arrows.
 
-- **Beasts:** one tile per family (bats, bears, boars...). Click a family to see all its beasts
+- **Families:** one tile per family (bats, bears, boars...). Click a family to see all its beasts
   with their level and zone, and **Back** at the bottom left to return. Elite beasts have a gold
   dragon on their icon, rare beasts a silver one. A beast (or family) that
   teaches a rank above yours is marked like a spell you can train.
-- **Pet Abilities:** every pet ability beasts teach, with your rank and the top rank.
+- **Abilities:** every pet ability beasts teach, with your rank and the top rank.
 - Hover a beast for its level, attack speed, zones and the abilities it teaches. A check mark
   shows ranks you know; **New** marks a rank above yours.
-- Click an ability for a page per rank, with the pet level it needs and every beast that
-  teaches it. **Back** returns to the abilities.
+- Click an ability for a tile per rank, with the pet level it needs. Click a rank, e.g.
+  Claw - Rank 1, for every beast that teaches it. **Back** goes one page up.
 - Search by beast, family, zone or ability.
 
 Everything is shown from the start; there is nothing to unlock. The tab only shows for hunters.
