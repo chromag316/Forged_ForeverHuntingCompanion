@@ -73,21 +73,66 @@ local function BeastItem(npcID, newRank)
     return { templateKey = "ITEM", kind = "beast", npcID = npcID, newRank = newRank }
 end
 
-local function BuildBeastGroups(query)
+-- The beasts of one family that match the search (all of them without one).
+local function FamilyBeasts(family, query)
+    local familyMatches = query and Matches(family.name, query)
+    local elements = {}
+    for _, npcID in ipairs(ns.beastsByFamily[family.id] or {}) do
+        if not query or familyMatches or BeastMatches(npcID, query) then
+            elements[#elements + 1] = BeastItem(npcID)
+        end
+    end
+    return elements
+end
+
+-- The first Beasts page: one tile per family. While searching, the matching
+-- beasts instead, grouped by family.
+local function BuildFamilyGroups(query)
     local groups = {}
-    for _, family in ipairs(ns.FAMILIES) do
-        local familyMatches = query and Matches(family.name, query)
+    if not query then
         local elements = {}
-        for _, npcID in ipairs(ns.beastsByFamily[family.id] or {}) do
-            if not query or familyMatches or BeastMatches(npcID, query) then
-                elements[#elements + 1] = BeastItem(npcID)
+        for _, family in ipairs(ns.FAMILIES) do
+            if ns.beastsByFamily[family.id] then
+                elements[#elements + 1] = { templateKey = "ITEM", kind = "family", family = family }
             end
         end
+        groups[1] = { header = { templateKey = "HEADER", text = "Beast Families" }, elements = elements }
+        return groups
+    end
+    for _, family in ipairs(ns.FAMILIES) do
+        local elements = FamilyBeasts(family, query)
         if #elements > 0 then
             groups[#groups + 1] = { header = { templateKey = "HEADER", text = family.name }, elements = elements }
         end
     end
     return groups
+end
+
+local function BuildBeastGroups(family, query)
+    local elements = FamilyBeasts(family, query)
+    if #elements == 0 then
+        return {}
+    end
+    return { { header = { templateKey = "HEADER", text = family.name }, elements = elements } }
+end
+
+local function FamilyLevels(family)
+    local low, high
+    for _, npcID in ipairs(ns.beastsByFamily[family.id] or {}) do
+        local beast = ns.BEASTS[npcID]
+        low = math.min(low or beast[ns.MIN], beast[ns.MIN])
+        high = math.max(high or beast[ns.MAX], beast[ns.MAX])
+    end
+    return low, high
+end
+
+local function FamilyTeachesNew(family)
+    for _, npcID in ipairs(ns.beastsByFamily[family.id] or {}) do
+        if TeachesNew(ns.BEASTS[npcID]) then
+            return true
+        end
+    end
+    return false
 end
 
 local function BuildAbilityGroups(query)
@@ -186,6 +231,30 @@ local function BeastTooltip(owner, npcID)
     tooltip:Show()
 end
 
+local function FamilyAbilityNames(familyID)
+    local names = {}
+    for _, ability in ipairs(ns.abilityList) do
+        if ability.families[familyID] then
+            names[#names + 1] = ability.name
+        end
+    end
+    return table.concat(names, ", ")
+end
+
+local function FamilyTooltip(owner, family)
+    local tooltip = GameTooltip
+    tooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    tooltip:AddLine(family.name, HIGHLIGHT_FONT_COLOR:GetRGB())
+    local low, high = FamilyLevels(family)
+    tooltip:AddLine(string.format("%d tameable beasts, level %d-%d", #ns.beastsByFamily[family.id], low, high), 1, 1, 1)
+    local abilities = FamilyAbilityNames(family.id)
+    if abilities ~= "" then
+        tooltip:AddLine("Abilities: " .. abilities, NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, true)
+    end
+    tooltip:AddLine("Click to see every " .. family.name:lower() .. ".", GREEN_FONT_COLOR:GetRGB())
+    tooltip:Show()
+end
+
 local function AbilityTooltip(owner, ability)
     local tooltip = GameTooltip
     tooltip:SetOwner(owner, "ANCHOR_RIGHT")
@@ -219,6 +288,8 @@ local function ItemEnter(button)
     local data = item.data
     if data.kind == "beast" then
         BeastTooltip(button, data.npcID)
+    elseif data.kind == "family" then
+        FamilyTooltip(button, data.family)
     else
         AbilityTooltip(button, data.ability)
     end
@@ -235,6 +306,9 @@ local function ItemClick(button)
     if data.kind == "ability" and Panel.view ~= "ability" then
         PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
         Panel:ShowAbility(data.ability)
+    elseif data.kind == "family" then
+        PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
+        Panel:ShowFamily(data.family)
     end
 end
 
@@ -274,6 +348,13 @@ local function InitItem(frame, data)
         else
             trainable = data.newRank
         end
+    elseif data.kind == "family" then
+        local family = data.family
+        local low, high = FamilyLevels(family)
+        name, icon = family.name, family.icon
+        subName = string.format("%d beasts", #ns.beastsByFamily[family.id])
+        extra = string.format("Level %d-%d", low, high)
+        trainable = FamilyTeachesNew(family)
     else
         local ability = data.ability
         local known = ns.KnownRank(ability)
@@ -317,24 +398,33 @@ local PanelMixin = {}
 
 function PanelMixin:Refresh(retainPage)
     local groups
-    if self.view == "ability" and self.ability then
+    if self.view == "ability" then
         groups = BuildRankGroups(self.ability, self.query)
     elseif self.view == "abilities" then
         groups = BuildAbilityGroups(self.query)
+    elseif self.view == "family" then
+        groups = BuildBeastGroups(self.family, self.query)
     else
-        groups = BuildBeastGroups(self.query)
+        groups = BuildFamilyGroups(self.query)
     end
     self.Paged:SetDataProvider(CreateDataProvider(groups), retainPage)
+    self.BackButton:SetShown(self.view == "family" or self.view == "ability")
     self.Empty:SetShown(#groups == 0)
     if #groups == 0 then
-        local loading = self.view ~= "beasts" and not ns.abilitiesLoaded
+        local loading = (self.view == "abilities" or self.view == "ability") and not ns.abilitiesLoaded
         self.Empty:SetText(loading and "Loading..." or "Nothing found.")
     end
 end
 
 function PanelMixin:SetCategory(tabID)
-    self.view = tabID == CATEGORY_ABILITIES and "abilities" or "beasts"
-    self.ability = nil
+    self.view = tabID == CATEGORY_ABILITIES and "abilities" or "families"
+    self.family, self.ability = nil, nil
+    self:Refresh(false)
+end
+
+function PanelMixin:ShowFamily(family)
+    self.view = "family"
+    self.family = family
     self:Refresh(false)
 end
 
@@ -342,6 +432,12 @@ function PanelMixin:ShowAbility(ability)
     self.view = "ability"
     self.ability = ability
     self:Refresh(false)
+end
+
+-- From one family back to the families, from one ability back to the abilities.
+function PanelMixin:Back()
+    PlaySound(SOUNDKIT.IG_ABILITY_PAGE_TURN)
+    self:SetCategory(self.view == "ability" and CATEGORY_ABILITIES or CATEGORY_BEASTS)
 end
 
 local function CopyTexture(dst, src)
@@ -388,7 +484,7 @@ local function CreatePanel(book)
     end
     panel:SetFrameLevel(level)
     panel:EnableMouse(true)
-    panel.view = "beasts"
+    panel.view = "families"
 
     panel.BGLeft = panel:CreateTexture(nil, "BACKGROUND")
     panel.BGLeft:SetPoint("TOPLEFT")
@@ -416,6 +512,20 @@ local function CreatePanel(book)
     empty:Hide()
     panel.Empty = empty
 
+    -- Back, at the bottom left where the page arrows are at the bottom right.
+    local back = CreateFrame("Button", nil, paged, "ForgedForeverHunterCompanionBackButtonTemplate")
+    back:SetPoint("BOTTOMLEFT", 85, 40)
+    back.Text:SetText("Back")
+    back.Text:SetTextColor(FontColor():GetRGB())
+    back:SetWidth(back.Arrow:GetWidth() + 8 + back.Text:GetStringWidth())
+    local function GoBack()
+        panel:Back()
+    end
+    back:SetScript("OnClick", GoBack)
+    back.Arrow:SetScript("OnClick", GoBack)
+    back:Hide()
+    panel.BackButton = back
+
     -- Beasts / Abilities icon tabs, where the spellbook has its category tabs.
     local tabSystem = CreateFrame("Frame", nil, panel, "ForgedForeverHunterCompanionTabSystemTemplate")
     tabSystem:SetPoint("TOPLEFT", 70, -26)
@@ -431,10 +541,14 @@ local function CreatePanel(book)
     tabSystem:SetTabVisuallySelected(beastsTab)
     panel.TabSystem = tabSystem
 
-    -- Search, where the spellbook has its search box.
-    local search = CreateFrame("EditBox", nil, panel, "SearchBoxTemplate")
-    search:SetSize(300, 20)
-    search:SetPoint("TOPRIGHT", -40, -32)
+    -- Search: the spellbook's search box, laid exactly over it.
+    local search = CreateFrame("EditBox", nil, panel, "ForgedForeverHunterCompanionSearchBoxTemplate")
+    if book.SearchBox then
+        search:SetAllPoints(book.SearchBox)
+    else
+        search:SetPoint("TOPRIGHT", -50, -23)
+    end
+    search.Instructions:SetText(COOLDOWN_VIEWER_SETTINGS_SEARCH_INSTRUCTIONS or SEARCH)
     search:HookScript("OnTextChanged", function(box)
         local text = strtrim(box:GetText() or ""):lower()
         local query = text ~= "" and text or nil
