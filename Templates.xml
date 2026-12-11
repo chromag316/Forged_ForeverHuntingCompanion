@@ -6,7 +6,7 @@
 	-->
 
 	<!-- Group header: large text over the spellbook divider. -->
-	<Frame name="ForgedForeverHunterCompanionHeaderTemplate" virtual="true">
+	<Frame name="ForgedForeverHuntingCompanionHeaderTemplate" virtual="true">
 		<Size x="300" y="60"/>
 		<Anchors>
 			<Anchor point="TOPLEFT"/>
@@ -39,7 +39,7 @@
 	</Frame>
 
 	<!-- One beast or ability: square framed icon with a name and two lines under it. -->
-	<Frame name="ForgedForeverHunterCompanionItemTemplate" virtual="true">
+	<Frame name="ForgedForeverHuntingCompanionItemTemplate" virtual="true">
 		<Size x="220" y="60"/>
 		<Anchors>
 			<Anchor point="TOPLEFT"/>
@@ -156,7 +156,7 @@
 	</Frame>
 
 	<!-- The paged grid, laid out like the spellbook's PagedSpellsFrame: two views, two columns. -->
-	<Frame name="ForgedForeverHunterCompanionPagedTemplate" inherits="PagedCondensedVerticalGridContentFrameTemplate" virtual="true">
+	<Frame name="ForgedForeverHuntingCompanionPagedTemplate" inherits="PagedCondensedVerticalGridContentFrameTemplate" virtual="true">
 		<KeyValues>
 			<KeyValue key="viewsPerPage" value="2" type="number"/>
 			<KeyValue key="autoExpandHeaders" value="true" type="boolean"/>
@@ -194,12 +194,12 @@
 	</Frame>
 
 	<!-- Search box sized like the spellbook's (SpellSearchBoxTemplate), without its spell search code. -->
-	<EditBox name="ForgedForeverHunterCompanionSearchBoxTemplate" inherits="SearchBoxTemplate" letters="40" virtual="true">
+	<EditBox name="ForgedForeverHuntingCompanionSearchBoxTemplate" inherits="SearchBoxTemplate" letters="40" virtual="true">
 		<Size x="184" y="30"/>
 	</EditBox>
 
 	<!-- Back: the spellbook's previous page arrow with "Back" next to it. -->
-	<Button name="ForgedForeverHunterCompanionBackButtonTemplate" virtual="true">
+	<Button name="ForgedForeverHuntingCompanionBackButtonTemplate" virtual="true">
 		<Size x="80" y="32"/>
 		<Layers>
 			<Layer level="ARTWORK">
@@ -220,7 +220,7 @@
 	</Button>
 
 	<!-- Icon tabs over the pages, like the spellbook's category tabs. -->
-	<Frame name="ForgedForeverHunterCompanionTabSystemTemplate" inherits="TabSystemTemplate" virtual="true">
+	<Frame name="ForgedForeverHuntingCompanionTabSystemTemplate" inherits="TabSystemTemplate" virtual="true">
 		<KeyValues>
 			<KeyValue key="minTabWidth" value="1" type="number"/>
 			<KeyValue key="maxTabWidth" value="150" type="number"/>

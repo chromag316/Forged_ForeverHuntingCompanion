@@ -556,7 +556,7 @@ end
 
 local function CreatePanel(book)
     local psf = PlayerSpellsFrame
-    local panel = Mixin(CreateFrame("Frame", "ForgedForeverHunterCompanionPanel", book), PanelMixin)
+    local panel = Mixin(CreateFrame("Frame", "ForgedForeverHuntingCompanionPanel", book), PanelMixin)
     Panel = panel -- the code below uses it while the panel is built
     panel:Hide()
     panel:SetAllPoints(book)
@@ -579,12 +579,12 @@ local function CreatePanel(book)
     panel.BGHalved:SetAllPoints()
 
     -- Pages.
-    local paged = CreateFrame("Frame", nil, panel, "ForgedForeverHunterCompanionPagedTemplate")
+    local paged = CreateFrame("Frame", nil, panel, "ForgedForeverHuntingCompanionPagedTemplate")
     paged:SetPoint("TOPLEFT", 0, -50)
     paged:SetPoint("BOTTOMRIGHT")
     paged:SetElementTemplateData({
-        HEADER = { template = "ForgedForeverHunterCompanionHeaderTemplate", initFunc = InitHeader },
-        ITEM = { template = "ForgedForeverHunterCompanionItemTemplate", initFunc = InitItem },
+        HEADER = { template = "ForgedForeverHuntingCompanionHeaderTemplate", initFunc = InitHeader },
+        ITEM = { template = "ForgedForeverHuntingCompanionItemTemplate", initFunc = InitItem },
     })
     paged.PagingControls.PageText:SetTextColor(FontColor():GetRGBA())
     panel.Paged = paged
@@ -596,7 +596,7 @@ local function CreatePanel(book)
     panel.Empty = empty
 
     -- Back, at the bottom left where the page arrows are at the bottom right.
-    local back = CreateFrame("Button", nil, paged, "ForgedForeverHunterCompanionBackButtonTemplate")
+    local back = CreateFrame("Button", nil, paged, "ForgedForeverHuntingCompanionBackButtonTemplate")
     back:SetPoint("BOTTOMLEFT", 85, 40)
     back.Text:SetText("Back")
     back.Text:SetTextColor(FontColor():GetRGB())
@@ -610,7 +610,7 @@ local function CreatePanel(book)
     panel.BackButton = back
 
     -- Beasts / Abilities icon tabs, where the spellbook has its category tabs.
-    local tabSystem = CreateFrame("Frame", nil, panel, "ForgedForeverHunterCompanionTabSystemTemplate")
+    local tabSystem = CreateFrame("Frame", nil, panel, "ForgedForeverHuntingCompanionTabSystemTemplate")
     tabSystem:SetPoint("TOPLEFT", 70, -26)
     tabSystem:SetTabSelectedCallback(function(tabID)
         panel:SetCategory(tabID)
@@ -625,7 +625,7 @@ local function CreatePanel(book)
     panel.TabSystem = tabSystem
 
     -- Search: the spellbook's search box, laid exactly over it.
-    local search = CreateFrame("EditBox", nil, panel, "ForgedForeverHunterCompanionSearchBoxTemplate")
+    local search = CreateFrame("EditBox", nil, panel, "ForgedForeverHuntingCompanionSearchBoxTemplate")
     if book.SearchBox then
         search:SetAllPoints(book.SearchBox)
     else

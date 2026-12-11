@@ -38,7 +38,7 @@ for _, family in ipairs(ns.FAMILIES) do
 end
 
 function ns:Print(msg)
-    print("|cfff07d30Forged|r Hunter Companion: " .. tostring(msg))
+    print("|cfff07d30Forged|r Hunting Companion: " .. tostring(msg))
 end
 
 -- Beasts by family -------------------------------------------------------------
@@ -208,7 +208,7 @@ end
 
 -- Known ranks ------------------------------------------------------------------
 -- A rank counts as known when the game says the hunter knows its spell, or when
--- Beast Training last showed it as learned (ForgedForeverHunterCompanionCharDB.ranks,
+-- Beast Training last showed it as learned (ForgedForeverHuntingCompanionCharDB.ranks,
 -- by ability name).
 
 local function PlayerKnows(spellID)
@@ -265,8 +265,8 @@ frame:SetScript("OnEvent", function(self, event, arg1)
         if UnitClassBase("player") ~= "HUNTER" then
             return
         end
-        ForgedForeverHunterCompanionCharDB = ForgedForeverHunterCompanionCharDB or {}
-        ns.charDB = ForgedForeverHunterCompanionCharDB
+        ForgedForeverHuntingCompanionCharDB = ForgedForeverHuntingCompanionCharDB or {}
+        ns.charDB = ForgedForeverHuntingCompanionCharDB
         ns.charDB.ranks = ns.charDB.ranks or {}
 
         self:RegisterEvent("TRAINER_SHOW")

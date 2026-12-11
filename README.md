@@ -1,4 +1,4 @@
-# Forged Forever Hunter Companion
+# Forged Forever Hunting Companion
 
 A small hunter pet guide for World of Warcraft Forever. It adds a **Beasts** tab under the
 spellbook, next to a **Spellbook** tab that takes you back. The pages look like the spellbook's:
@@ -34,7 +34,7 @@ you use, and the addon remembers the ranks it lists as learned.
 
 ## Install
 
-Copy the `Forged_ForeverHunterCompanion` folder into the Forever client's `Interface\AddOns` folder
+Copy the `Forged_ForeverHuntingCompanion` folder into the Forever client's `Interface\AddOns` folder
 and enable it on the character select screen.
 
 ## Data sources
