@@ -146,7 +146,7 @@
 						<Texture parentKey="Classification" hidden="true">
 							<Size x="22" y="22"/>
 							<Anchors>
-								<Anchor point="CENTER" relativePoint="TOPLEFT" x="1" y="-1"/>
+								<Anchor point="CENTER" relativePoint="BOTTOMRIGHT" x="-1" y="1"/>
 							</Anchors>
 						</Texture>
 					</Layer>
