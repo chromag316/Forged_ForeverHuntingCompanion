@@ -6,7 +6,7 @@
 ## IconTexture: Interface\Icons\Ability_Hunter_BeastTaming
 ## SavedVariablesPerCharacter: ForgedForeverHunterCompanionCharDB
 
-Core.lua
 Data\Beasts.lua
+Core.lua
 Templates.xml
 Panel.lua
