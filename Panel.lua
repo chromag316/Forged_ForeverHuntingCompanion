@@ -22,6 +22,11 @@ local function FontColor()
     return SPELLBOOK_FONT_COLOR or CreateColor(0.2, 0.12, 0.05)
 end
 
+-- "1 beast", "5 beasts".
+local function Beasts(count)
+    return count == 1 and "1 beast" or (count .. " beasts")
+end
+
 -- Data ---------------------------------------------------------------------------
 
 local function Matches(text, query)
@@ -305,7 +310,7 @@ local function RankTooltip(owner, ability, rank)
     if level then
         tooltip:AddLine("Pet level " .. level, 1, 1, 1)
     end
-    tooltip:AddLine(string.format("Taught by %d beasts", #rankInfo.teachers), 1, 1, 1)
+    tooltip:AddLine("Taught by " .. Beasts(#rankInfo.teachers), 1, 1, 1)
     tooltip:AddLine("Click to see the beasts that teach it.", GREEN_FONT_COLOR:GetRGB())
     tooltip:Show()
 end
@@ -402,7 +407,7 @@ local function InitItem(frame, data)
         local family = data.family
         local low, high = FamilyLevels(family)
         name, icon = family.name, family.icon
-        subName = string.format("%d beasts", #ns.beastsByFamily[family.id])
+        subName = Beasts(#ns.beastsByFamily[family.id])
         extra = string.format("Level %d-%d", low, high)
         trainable = FamilyTeachesNew(family)
     elseif data.kind == "rank" then
@@ -412,7 +417,7 @@ local function InitItem(frame, data)
         name, icon = "Rank " .. rank, ability.icon
         local level = ns.TRAINING_LEVEL[rankInfo.spellID]
         subName = level and ("Pet level " .. level) or ""
-        extra = string.format("%d beasts", #rankInfo.teachers)
+        extra = Beasts(#rankInfo.teachers)
         if known then
             name = name .. " " .. CHECK:format(14)
         end

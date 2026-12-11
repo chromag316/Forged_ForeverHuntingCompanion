@@ -20,9 +20,17 @@ Everything is shown from the start; there is nothing to unlock. The tab only sho
 Known ranks come from the game, and from Beast Training: open it once with a pet of each family
 you use, and the addon remembers the ranks it lists as learned.
 
-## Screenshot
+## Screenshots
 
-![The Beasts tab in the spellbook: tameable beasts by family, with framed icons in two columns](screenshots/screenshot-1.jpg)
+![Families: one tile per pet family with its beast count and level range](screenshots/screenshot-1.jpg)
+
+![Bears: every tameable bear with its level and zone, silver and gold dragons on rare and elite ones](screenshots/screenshot-2.jpg)
+
+![Abilities: every pet ability, with the game's spell tooltip](screenshots/screenshot-3.jpg)
+
+![Charge: a tile per rank of the ability](screenshots/screenshot-4.jpg)
+
+![Charge - Rank 2: every beast that teaches the rank](screenshots/screenshot-5.jpg)
 
 ## Install
 
