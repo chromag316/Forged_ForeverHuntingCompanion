@@ -1,14 +1,17 @@
 # Forged Forever Hunter Companion
 
 A small hunter pet guide for World of Warcraft Forever. It adds a **Beasts** tab under the
-spellbook, next to a **Spellbook** tab that takes you back.
+spellbook, next to a **Spellbook** tab that takes you back. The pages look like the spellbook's:
+icon tabs at the top, a header per group, framed icons in two columns and page arrows.
 
-- **Families:** every tameable beast, grouped by family, with its level and zone.
-- **Abilities:** every pet ability beasts teach, with your rank and the top rank.
-- Click a beast to see its level, attack speed, zones and the abilities it teaches. A check mark
+- **Beasts:** every tameable beast, grouped by family, with its level and zone. A beast that
+  teaches a rank above yours is marked like a spell you can train.
+- **Pet Abilities:** every pet ability beasts teach, with your rank and the top rank.
+- Hover a beast for its level, attack speed, zones and the abilities it teaches. A check mark
   shows ranks you know; **New** marks a rank above yours.
-- Click an ability to see each rank, the pet level it needs and every beast that teaches it.
-- Search by beast, zone or ability.
+- Click an ability for a page per rank, with the pet level it needs and every beast that
+  teaches it. Click the Pet Abilities tab to go back.
+- Search by beast, family, zone or ability.
 
 Everything is shown from the start; there is nothing to unlock. The tab only shows for hunters.
 
@@ -17,7 +20,7 @@ you use, and the addon remembers the ranks it lists as learned.
 
 ## Screenshot
 
-![The Beasts tab in the spellbook: wolves listed by level on the left, an ability's ranks and teachers on the right](screenshots/screenshot-1.jpg)
+![The Beasts tab in the spellbook: tameable beasts by family, with framed icons in two columns](screenshots/screenshot-1.jpg)
 
 ## Install
 
