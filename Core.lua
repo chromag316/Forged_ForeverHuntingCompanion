@@ -28,6 +28,13 @@ ns.FAMILIES = {
 ns.FAMILY_BY_ID = {}
 for _, family in ipairs(ns.FAMILIES) do
     ns.FAMILY_BY_ID[family.id] = family
+    -- The game's own family icon, the one the stable shows, when it has one:
+    -- the Fox has no Ability_Hunter_Pet_ icon in this client.
+    local info = C_CreatureInfo and C_CreatureInfo.GetCreatureFamilyInfo
+        and C_CreatureInfo.GetCreatureFamilyInfo(family.id)
+    if info and info.iconFile and info.iconFile ~= 0 then
+        family.icon = info.iconFile
+    end
 end
 
 function ns:Print(msg)
