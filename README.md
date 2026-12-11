@@ -5,7 +5,8 @@ spellbook, next to a **Spellbook** tab that takes you back. The pages look like 
 icon tabs at the top, a header per group, framed icons in two columns and page arrows.
 
 - **Beasts:** one tile per family (bats, bears, boars...). Click a family to see all its beasts
-  with their level and zone, and **Back** at the bottom left to return. A beast (or family) that
+  with their level and zone, and **Back** at the bottom left to return. Elite beasts have a gold
+  dragon on their icon, rare beasts a silver one. A beast (or family) that
   teaches a rank above yours is marked like a spell you can train.
 - **Pet Abilities:** every pet ability beasts teach, with your rank and the top rank.
 - Hover a beast for its level, attack speed, zones and the abilities it teaches. A check mark

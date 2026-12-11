@@ -141,6 +141,15 @@
 					<Layer level="OVERLAY" textureSubLevel="2">
 						<Texture parentKey="IconHighlight" setAllPoints="true" atlas="spellbook-item-iconframe-hover" hidden="true" alpha="0.35" alphaMode="ADD"/>
 					</Layer>
+					<!-- Gold dragon for elite beasts, silver for rare ones, like on nameplates. -->
+					<Layer level="OVERLAY" textureSubLevel="3">
+						<Texture parentKey="Classification" hidden="true">
+							<Size x="22" y="22"/>
+							<Anchors>
+								<Anchor point="CENTER" relativePoint="TOPLEFT" x="1" y="-1"/>
+							</Anchors>
+						</Texture>
+					</Layer>
 				</Layers>
 			</Button>
 		</Frames>

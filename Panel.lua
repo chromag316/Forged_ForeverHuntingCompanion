@@ -324,12 +324,23 @@ local function TrimTextSpace(text)
     end
 end
 
+-- The nameplate dragons: silver for rare (rare elites too, as on nameplates),
+-- gold for elite.
+local function ClassificationAtlas(beast)
+    if bit.band(beast[ns.FLAGS], ns.FLAG_RARE) ~= 0 then
+        return "nameplates-icon-elite-silver"
+    elseif bit.band(beast[ns.FLAGS], ns.FLAG_ELITE) ~= 0 then
+        return "nameplates-icon-elite-gold"
+    end
+end
+
 local function InitItem(frame, data)
     frame.data = data
     local button = frame.Button
     local r, g, b = FontColor():GetRGB()
     local name, subName, extra, icon = "", "", "", nil
     local unlearned, trainable = false, false
+    local classification
     frame.TextContainer.Name:SetTextColor(r, g, b)
 
     if data.kind == "beast" then
@@ -343,6 +354,7 @@ local function InitItem(frame, data)
         if bit.band(beast[ns.FLAGS], ns.FLAG_RARE) ~= 0 then
             frame.TextContainer.Name:SetTextColor(RARE_COLOR:GetRGB())
         end
+        classification = ClassificationAtlas(beast)
         if data.newRank == nil then
             trainable = TeachesNew(beast)
         else
@@ -385,6 +397,10 @@ local function InitItem(frame, data)
     button.TrainableShadow:SetShown(trainable)
     button.TrainableBackplate:SetShown(trainable)
     button.IconHighlight:Hide()
+    if classification then
+        button.Classification:SetAtlas(classification)
+    end
+    button.Classification:SetShown(classification ~= nil)
     frame.Backplate:SetAlpha(0.25)
 
     button:SetScript("OnEnter", ItemEnter)
