@@ -142,7 +142,7 @@ local function CreateList(parent)
     scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", 6, 0)
 
     local view = CreateScrollBoxListLinearView()
-    view:SetElementInitializer("ForgedForeverHunterPetsRowTemplate", InitRow)
+    view:SetElementInitializer("ForgedForeverHunterCompanionRowTemplate", InitRow)
     view:SetElementExtentCalculator(function(_, data)
         if data.kind == "text" then
             return TextHeight(data.text, scrollBox:GetWidth() - 14)
@@ -344,7 +344,7 @@ function PanelMixin:RefreshDetail()
         rows = BuildDetail[detail.kind](detail.id)
     else
         rows = {
-            { kind = "title", text = "Hunter Pets", icon = "Interface\\Icons\\Ability_Hunter_BeastTaming" },
+            { kind = "title", text = "Hunter Companion", icon = "Interface\\Icons\\Ability_Hunter_BeastTaming" },
             { kind = "text", text = "Pick a family, beast or ability on the left." },
             { kind = "spacer" },
             { kind = "text", text = "Known ranks come from the game and from your last visit to Beast Training. Open Beast Training with each pet family to keep them up to date." },
@@ -436,7 +436,7 @@ end
 
 local function CreatePanel(book)
     local psf = PlayerSpellsFrame
-    local panel = Mixin(CreateFrame("Frame", "ForgedForeverHunterPetsPanel", book), PanelMixin)
+    local panel = Mixin(CreateFrame("Frame", "ForgedForeverHunterCompanionPanel", book), PanelMixin)
     panel:Hide()
     panel:SetAllPoints(book)
     -- Above the spell pages, below the window's border and close button.

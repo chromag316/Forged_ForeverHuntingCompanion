@@ -1,4 +1,4 @@
-# Forged Forever Hunter Pets
+# Forged Forever Hunter Companion
 
 A small hunter pet guide for World of Warcraft Forever. It adds a **Beasts** tab under the
 spellbook, next to a **Spellbook** tab that takes you back.
@@ -15,9 +15,13 @@ Everything is shown from the start; there is nothing to unlock. The tab only sho
 Known ranks come from the game, and from Beast Training: open it once with a pet of each family
 you use, and the addon remembers the ranks it lists as learned.
 
+## Screenshot
+
+![The Beasts tab in the spellbook: wolves listed by level on the left, an ability's ranks and teachers on the right](screenshots/screenshot-1.jpg)
+
 ## Install
 
-Copy the `Forged_ForeverHunterPets` folder into the Forever client's `Interface\AddOns` folder
+Copy the `Forged_ForeverHunterCompanion` folder into the Forever client's `Interface\AddOns` folder
 and enable it on the character select screen.
 
 ## Data sources
