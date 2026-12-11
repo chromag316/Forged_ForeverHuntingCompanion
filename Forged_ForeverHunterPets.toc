@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: |cfff07d30Forged|r Forever Hunter Pets
+## Notes: Tameable beasts by family and the pet abilities they teach, on a Beasts tab in the spellbook.
+## Author: Chromag
+## Version: 0.1.0
+## IconTexture: Interface\Icons\Ability_Hunter_BeastTaming
+## SavedVariablesPerCharacter: ForgedForeverHunterPetsCharDB
+
+Core.lua
+Data\Beasts.lua
+Templates.xml
+Panel.lua
