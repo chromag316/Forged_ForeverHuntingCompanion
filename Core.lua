@@ -235,19 +235,53 @@ function ns.KnownRank(ability)
 end
 
 -- Reads Beast Training (the trainer window in pet mode) for learned ranks.
-local function ScanBeastTraining()
-    if not ns.charDB or C_Trainer.GetTrainerType() ~= Enum.TrainerType.Pet then
-        return
-    end
+-- Beast Training lists only abilities the hunter has learned: "available" and
+-- "unavailable" ones the pet can still be taught, "used" ones it knows. All of
+-- them count, whatever their type.
+local FILTERS = { "available", "unavailable", "used" }
+
+local function ReadServices()
     local changed = false
     for i = 1, GetNumTrainerServices() do
-        local name, serviceType, _, _, subText = GetTrainerServiceInfo(i)
-        if name and serviceType == "used" then
+        local name, _, _, _, subText = GetTrainerServiceInfo(i)
+        if name and name ~= "" then
             local rank = tonumber(subText and subText:match("(%d+)")) or 1
             if (ns.charDB.ranks[name] or 0) < rank then
                 ns.charDB.ranks[name] = rank
                 changed = true
             end
+        end
+    end
+    return changed
+end
+
+local scanning = false
+
+local function ScanBeastTraining(fullScan)
+    if scanning or not ns.charDB or C_Trainer.GetTrainerType() ~= Enum.TrainerType.Pet then
+        return
+    end
+    local changed = ReadServices()
+    -- The window's filters hide some of the list (learned ones by default).
+    -- When it opens, show everything for a moment, read it, and put the
+    -- filters back as they were.
+    if fullScan then
+        local hidden = {}
+        for _, filter in ipairs(FILTERS) do
+            if not GetTrainerServiceTypeFilter(filter) then
+                hidden[#hidden + 1] = filter
+            end
+        end
+        if #hidden > 0 then
+            scanning = true
+            for _, filter in ipairs(hidden) do
+                SetTrainerServiceTypeFilter(filter, true)
+            end
+            changed = ReadServices() or changed
+            for _, filter in ipairs(hidden) do
+                SetTrainerServiceTypeFilter(filter, false)
+            end
+            scanning = false
         end
     end
     if changed and ns.OnKnownRanksChanged then
@@ -274,7 +308,9 @@ frame:SetScript("OnEvent", function(self, event, arg1)
         EventUtil.ContinueOnAddOnLoaded("Blizzard_PlayerSpells", function()
             ns:SetupPanel()
         end)
-    elseif event == "TRAINER_SHOW" or event == "TRAINER_UPDATE" then
-        ScanBeastTraining()
+    elseif event == "TRAINER_SHOW" then
+        ScanBeastTraining(true)
+    elseif event == "TRAINER_UPDATE" then
+        ScanBeastTraining(false)
     end
 end)
