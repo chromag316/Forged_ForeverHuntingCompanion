@@ -3,6 +3,7 @@
 -- Polestar forever-db (GPL-3.0), pfQuest (MIT, (c) Eric Mauser), and EG Link
 -- output for WoW Forever: data from Efficient Games (https://efficient.games),
 -- licensed under CC BY 4.0.
+-- This file is licensed under GPL-3.0 (Data/LICENSE); the rest of the addon is MIT.
 local _, ns = ...
 
 -- [npcID] = { name, family, minLevel, maxLevel, flags, attackSpeed (1/100 s),

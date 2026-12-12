@@ -58,4 +58,7 @@ language. World of Warcraft and its names and data belong to Blizzard Entertainm
 
 ## License
 
-[GPL-3.0](LICENSE), © 2026 Chromag316.
+The addon's code (Lua, XML and `tools/build_data.py`) is [MIT](LICENSE), © 2026 Chromag316.
+
+The generated beast data, `Data/Beasts.lua`, is built from the GPL-licensed databases above, so
+it is [GPL-3.0](Data/LICENSE).
